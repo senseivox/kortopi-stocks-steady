@@ -9,6 +9,11 @@ ukuran posisi kecil, terdiversifikasi, dan flatten sebelum tutup sesi.
 Tidak ada kredensial di kode: API key hanya dari env PREDICTED_API_KEY,
 commit8 dari env COMMIT8. Transport curl subprocess dengan timeout jelas.
 Mode DRY_RUN=1 memakai transport mock dan tidak menyentuh jaringan order.
+
+Catatan kejujuran: accepted bukan filled. Heartbeat hanya mencatat hasil
+kirim order; status terisi harus diverifikasi terpisah lewat GET /v1/orders
+sebelum dianggap exposure nyata. Bot ini tidak menjanjikan return apa pun;
+batas risiko di bawah adalah guard kerugian, bukan jaminan profit.
 """
 import fcntl
 import json
@@ -99,7 +104,14 @@ class CurlTransport:
                "-w", "\n%{http_code}", BASE + path]
         if body is not None:
             cmd += ["-d", json.dumps(body)]
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout + 5)
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout + 5)
+        except subprocess.TimeoutExpired:
+            # Timeout subprocess diperlakukan sebagai transport_error yang
+            # bisa ditangani pemanggil, bukan crash tick tanpa heartbeat.
+            return 0, {"code": "transport_error", "message": "curl timeout"}
+        except OSError as exc:
+            return 0, {"code": "transport_error", "message": str(exc)[:200]}
         out = proc.stdout
         if "\n" not in out:
             return 0, {"code": "transport_error", "message": proc.stderr.strip()[:200]}
@@ -162,9 +174,12 @@ class State:
 
 def fnum(v, default=0.0):
     try:
-        return float(v)
+        out = float(v)
     except (TypeError, ValueError):
         return default
+    # NaN/inf dari respons API tidak boleh lolos ke perhitungan ukuran order:
+    # perbandingan dengan NaN selalu False dan bisa melewati guard risiko.
+    return out if math.isfinite(out) else default
 
 
 class Bot:
@@ -235,6 +250,11 @@ class Bot:
         equity = fnum(account.get("equity") or account.get("cash"), 100000.0)
         day_pnl = fnum(account.get("realized_pnl")) + fnum(account.get("unrealized_pnl"))
         heartbeat.update(equity=equity, day_pnl=day_pnl)
+        if equity <= 0:
+            # Equity nol/negatif membuat semua batas fraksi tidak bermakna;
+            # berhenti tanpa order daripada menghitung target dari basis rusak.
+            heartbeat["note"] = "non_positive_equity"
+            return heartbeat
 
         instruments = {}
         for symbol in SYMBOLS:
