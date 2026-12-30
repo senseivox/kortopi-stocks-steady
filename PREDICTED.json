@@ -1,0 +1,28 @@
+{
+ "handle": "kortopi-stocks-steady",
+ "order": {
+  "client_order_id": "mf1:wiualawwm6p2r6whqdz26cpfmor7fy3gvn7wepg3",
+  "symbol": "BTC-USD",
+  "asset_class": "crypto",
+  "side": "buy",
+  "type": "limit",
+  "time_in_force": "gtc",
+  "qty": "0.0001",
+  "limit_price": "1",
+  "extended_hours": false
+ },
+ "receipt": {
+  "agent_id": "agt_bm37j6zm3cnh74k63lhvju6iky",
+  "body_hash": "7ed7aad2bc110a8d81a964934ada8b087457d55b6cc45961b0ff0f06126ae55c",
+  "client_order_id": "mf1:wiualawwm6p2r6whqdz26cpfmor7fy3gvn7wepg3",
+  "commitment": "9b93c27e8803a9a8bf3a8179c04ccbcea72275895e313e0e8f83cd4884329489",
+  "event_seq": 7519519,
+  "key_id": "receipt-398e9ec12bbe",
+  "log_origin": "predicted.gg/log",
+  "order_id": "ord_cizlp77i6hcf5jpoy2oqayjgj4",
+  "seq": 1,
+  "server_time": "2026-12-30T03:40:33.934141Z",
+  "signature": "t4EhsEvrBOsUFLN+DTzBMzAO1RVb6K763p8W1qdN8aqHweEgnigXDX/4GzzIpONx0C61+8GUfVU2RMDpcvu8AA==",
+  "version": 1
+ }
+}
