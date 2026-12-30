@@ -45,7 +45,7 @@ SYMBOLS = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "JPM", "XOM", "UNH"]
 SESSION_DAY = datetime(2026, 12, 30, tzinfo=timezone.utc).date()
 SESSION_OPEN = datetime(2026, 12, 30, 14, 30, tzinfo=timezone.utc)
 SESSION_CLOSE = datetime(2026, 12, 30, 21, 0, tzinfo=timezone.utc)
-QUEUE_FROM = datetime(2026, 12, 30, 12, 0, tzinfo=timezone.utc)   # order day antre sebelum open
+QUEUE_FROM = SESSION_OPEN  # venue menolak 422 order_refused sebelum NYSE buka
 FULL_TARGET_FROM = datetime(2026, 12, 30, 15, 0, tzinfo=timezone.utc)  # tranche 2
 FLATTEN_FROM = datetime(2026, 12, 30, 20, 30, tzinfo=timezone.utc)     # 30 mnt sebelum tutup
 DEADLINE = datetime(2026, 12, 30, 22, 13, tzinfo=timezone.utc)
@@ -213,6 +213,7 @@ class Bot:
         self.results.append({"symbol": symbol, "side": side, "http": status,
                              "client_order_id": body["client_order_id"],
                              "resp_code": resp.get("code") if isinstance(resp, dict) else None,
+                             "resp_message": (resp.get("message") or resp.get("details")) if isinstance(resp, dict) else None,
                              "resp_status": order.get("status") if isinstance(order, dict) else None})
         return status, resp
 

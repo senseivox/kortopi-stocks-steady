@@ -29,7 +29,8 @@ class TestSchedule(unittest.TestCase):
 
     def test_placement_window(self):
         self.assertFalse(bot.placement_open(datetime(2026, 12, 30, 10, 0, tzinfo=timezone.utc)))
-        self.assertTrue(bot.placement_open(datetime(2026, 12, 30, 13, 0, tzinfo=timezone.utc)))
+        self.assertFalse(bot.placement_open(datetime(2026, 12, 30, 13, 0, tzinfo=timezone.utc)))
+        self.assertTrue(bot.placement_open(datetime(2026, 12, 30, 14, 35, tzinfo=timezone.utc)))
         self.assertFalse(bot.placement_open(datetime(2026, 12, 30, 21, 5, tzinfo=timezone.utc)))
 
     def test_ramp_tranches(self):
